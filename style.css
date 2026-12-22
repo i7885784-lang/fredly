@@ -60,3 +60,5 @@ header nav{padding:.75vw 2vw;gap:2vw}header{background:linear-gradient(115deg,#f
 .freedom{background:radial-gradient(ellipse at 58% 120%,#495834,transparent 60%),#181a18}.freedom h2{font-size:3.25vw}.freedom>div+div{border-left:1px solid #ffffff36;padding-left:4vw}
 @media(prefers-reduced-motion:no-preference){.podium{animation:appear .38s ease-out}}
 .myrank{display:flex;align-items:center;justify-content:space-between;margin:1em 0;padding:1.15em 1.65em;background:linear-gradient(115deg,#ecffc4,#f6f9ef 54%,white);border-radius:20px;border:1px solid #dfe9cc;box-shadow:inset 0 2px 3px white,0 6px 20px #00000006}.myrank span{font-weight:650}
+
+#pending{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:1000;background:#191919;color:white;padding:14px 24px;border-radius:20px;pointer-events:none}
