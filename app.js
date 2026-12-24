@@ -15,7 +15,14 @@ function leaderboard(events,metric,limit){
 function drawRanks(metric){
  const list=$('.results')
  if(!list)return
- document.querySelectorAll('[data-metric]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.metric===metric);b.onclick=()=>drawRanks(b.dataset.metric)})
+ $('.ranking').classList.toggle('responses',metric==='responses')
+ document.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.metric===metric))
+ const subtitle=metric==='orders'?'По выполненным заказам':'По уникальным откликам'
+ if (!activity.length && list.querySelector('.podium')) {
+  list.querySelectorAll('.empty .who span').forEach(el=>el.textContent=subtitle)
+  list.querySelectorAll('.scores span').forEach((el,i)=>el.classList.toggle('chosen',i===(metric==='orders'?0:1)))
+  return
+ }
  const rows=leaderboard(activity,metric,3)
  const initial=activity.length===0
  if(initial)rows.push([1,'Основатель fredly',0,0])
@@ -28,7 +35,7 @@ function drawRanks(metric){
   card.className='placeCard'+(i===0?' first':'')+(item?'':' empty')
   card.innerHTML=`<div class="medal">${i+1}</div><div class="who"><h3></h3><span></span></div>`
   card.querySelector('h3').textContent=item?item[1]:'Место свободно'
-  card.querySelector('span').textContent=item?(initial?'Основатель платформы':'Участник fredly'):(metric==='orders'?'По выполненным заказам':'По уникальным откликам')
+  card.querySelector('span').textContent=item?(initial?'Основатель платформы':'Участник fredly'):subtitle
   if(item){
    const stats=document.createElement('div')
    stats.className='scores'
@@ -44,6 +51,10 @@ function drawRanks(metric){
  if(initial)list.insertAdjacentHTML('beforeend','<small>Пока рейтинг формируется, первое место занимает основатель.</small>')
 }
 drawRanks('orders')
+$('.ranking').addEventListener('click',event=>{
+ const choice=event.target.closest('[data-metric]')
+ if(choice && choice.getAttribute('aria-pressed')!=='true')drawRanks(choice.dataset.metric)
+})
 
 const notice = $('#pending')
 let timer
@@ -67,9 +78,29 @@ function scrollState(){
 }
 scrollState()
 addEventListener('scroll',scrollState,{passive:true})
-back.onclick=()=>{scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});header.querySelector('a').focus({preventScroll:true})}
+let returnFrame
+function stopReturn(){cancelAnimationFrame(returnFrame)}
+for(const type of ['touchstart','pointerdown','wheel','keydown']){
+ addEventListener(type,stopReturn,{passive:true})
+}
+back.onclick=()=>{
+ stopReturn()
+ const from=Math.max(0,scrollY)
+ const start=performance.now()
+ const duration=reduced.matches?0:Math.min(670,300+from*.1)
+ if(location.hash)history.replaceState(history.state,'',location.pathname+location.search)
+ function step(now){
+  const progress=duration?Math.min(1,Math.max(0,(now-start)/duration)):1
+  const eased=progress*progress*(3-2*progress)
+  const top=Math.min(scrollY,Math.round(from*(1-eased)))
+  scrollTo({top,behavior:'instant'})
+  if(top>0)returnFrame=requestAnimationFrame(step)
+  else header.querySelector('a').focus({preventScroll:true})
+ }
+ step(start)
+}
 
-document.querySelectorAll('header .logo,nav,.actions,.btn,.ranking,.search,.pro,#back').forEach(el=>el.classList.add('lens'))
+document.querySelectorAll('header .logo,nav,.actions,.btn,.search,.pro').forEach(el=>el.classList.add('lens'))
 // Track the light inside the nearest pane. Never resize or move the control.
 let frame=0, pane, x=50, y=50, tx=50, ty=50
 function light(){
