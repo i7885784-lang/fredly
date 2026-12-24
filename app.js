@@ -100,3 +100,36 @@ if(!reduced.matches){
  })
  document.querySelectorAll('section h2,section p,footer .columns').forEach(el=>observer.observe(el))
 }
+
+const menu = $('#menu')
+const navigation = $('#navigation')
+const compact = matchMedia('(max-width: 999px)')
+function setMenu(open) {
+ menu.setAttribute('aria-expanded', String(open))
+ navigation.classList.toggle('open', open)
+ if (open) navigation.querySelector('a').focus({preventScroll:true})
+}
+menu.onclick = () => setMenu(!navigation.classList.contains('open'))
+document.addEventListener('click', event => {
+ if (!menu.contains(event.target) && navigation.classList.contains('open')) {
+  setMenu(false)
+  const link = event.target.closest('nav a')
+  if (link) {
+   const target = document.querySelector(link.hash)
+   if (target && !target.hidden && target !== notice) {
+    target.tabIndex = -1
+    target.focus({preventScroll:true})
+   } else menu.focus({preventScroll:true})
+  }
+ }
+})
+document.addEventListener('keydown', event => {
+ if (event.key === 'Escape' && navigation.classList.contains('open')) {
+  setMenu(false)
+  menu.focus({preventScroll:true})
+ }
+})
+header.addEventListener('focusout', event => {
+ if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false)
+})
+compact.addEventListener('change', () => setMenu(false))
