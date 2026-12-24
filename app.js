@@ -39,17 +39,10 @@ function drawRanks(metric){
   slots.append(card)
  }
  list.append(slots)
+ slots.querySelectorAll('.placeCard,.btn').forEach(el=>el.classList.add('lens'))
 
  if(initial)list.insertAdjacentHTML('beforeend','<small>Пока рейтинг формируется, первое место занимает основатель.</small>')
 }
-document.addEventListener('pointermove',e=>{
- const pane=e.target.closest('.placeCard,header nav,.ranking,.btn,.search')
- if(pane&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- const r=pane.getBoundingClientRect()
- pane.style.setProperty('--beam',100*(e.clientX-r.left)/r.width+'%')
- }
-})
-
 drawRanks('orders')
 
 const notice = $('#pending')
@@ -64,3 +57,46 @@ document.addEventListener('click', event => {
   if (event.target.closest('a[href="#pending"]')) showNotice(event)
 })
 $('.search').addEventListener('submit', showNotice)
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const header = $('header'), back = $('#back')
+back.hidden = false
+function scrollState(){
+ header.classList.toggle('scrolled',scrollY>12)
+ back.classList.toggle('visible',scrollY>240)
+}
+scrollState()
+addEventListener('scroll',scrollState,{passive:true})
+back.onclick=()=>{scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});header.querySelector('a').focus({preventScroll:true})}
+
+document.querySelectorAll('header .logo,nav,.actions,.btn,.ranking,.search,.pro,#back').forEach(el=>el.classList.add('lens'))
+// Track the light inside the nearest pane. Never resize or move the control.
+let frame=0, pane, x=50, y=50, tx=50, ty=50
+function light(){
+ frame=0
+ if(!pane||reduced.matches)return
+ x+=(tx-x)*.18
+ y+=(ty-y)*.18
+ pane.style.setProperty('--x',x+'%')
+ pane.style.setProperty('--y',y+'%')
+ if(Math.abs(x-tx)+Math.abs(y-ty)>.25)frame=requestAnimationFrame(light)
+}
+document.addEventListener('pointermove',event=>{
+ if(reduced.matches)return
+ const next=event.target.closest('.lens')
+ if(next!==pane){pane=next;x=50;y=50}
+ if(!pane)return
+ const r=pane.getBoundingClientRect()
+ tx=100*(event.clientX-r.left)/r.width
+ ty=100*(event.clientY-r.top)/r.height
+ if(!frame)frame=requestAnimationFrame(light)
+},{passive:true})
+if(!reduced.matches){
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   entry.target.animate([{opacity:.32,clipPath:'inset(0 0 12% 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:680,easing:'cubic-bezier(.2,.72,.24,1)'})
+   observer.unobserve(entry.target)
+  }
+ })
+ document.querySelectorAll('section h2,section p,footer .columns').forEach(el=>observer.observe(el))
+}
