@@ -54,7 +54,21 @@ footer{padding:4vw var(--pad) 2vw;background:#eff0ec}.columns{display:grid;grid-
 @media(prefers-reduced-motion:no-preference){
  .lens:before,.lens:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .55s var(--curve)}
  .lens:before{background:radial-gradient(ellipse 42% 125% at var(--x,50%) var(--y,50%),#fff9,transparent),linear-gradient(112deg,transparent 30%,#fff5 50%,transparent 70%) center/230% 100%;z-index:-1}
- .btn:not(.green):before{background:radial-gradient(ellipse 48% 130% at var(--x,50%) var(--y,50%),#ffffff40,transparent)}
+ :is(.btn,.pro,#menu)::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+  opacity:0;transition:opacity .45s var(--curve);
+  background:radial-gradient(ellipse 50% 140% at var(--x,50%) var(--y,50%),#fff3,transparent),
+   linear-gradient(115deg,transparent 32%,#50eaff38 42%,#cdaaff47 47%,#fff5 50%,#ddff6559 54%,transparent 68%) center/280% 100%;
+ }
+ :is(.btn,.pro,#menu){transition:scale .25s var(--curve),box-shadow .3s,background-color .3s,color .3s}
+ :is(.btn,.pro,#menu):active{scale:.96;transition-duration:.08s}
+ :is(.btn,.pro,#menu):is(:active,:focus-visible)::before{opacity:1;transition-duration:0s;animation:sweep .7s ease-out both}
+ @media(hover:hover){
+  #menu:hover::before{opacity:1;animation:sweep .8s ease-out both}
+ }
+ @media(hover:none){
+  :is(.btn,.pro,#menu):active::before{animation:none;background-position:center,50% 50%}
+ }
  .lens:after{box-shadow:inset 0 2px 3px #fff9,inset 0 -3px 6px #bde34538;z-index:2}
  .lens:is(:hover,:focus-within):before,.lens:hover:after{opacity:1}.lens:hover:before{animation:sweep 1.15s var(--curve) both}
  @keyframes sweep{from{background-position:center,110% 50%}to{background-position:center,-10% 50%}}
@@ -149,8 +163,9 @@ footer{padding:4vw var(--pad) 2vw;background:#eff0ec}.columns{display:grid;grid-
 @media(max-width:369px){
  :root{--pad:3vw;--pill:44px}
  header{gap:6px}
- header .logo{width:min(100%,104px)}
- header .logo svg{width:min(91%,81px)}
+ header .logo{width:var(--pill);padding:0}
+ header .logo svg{position:absolute;left:4px;width:116px;max-width:none}
+ header .logo svg g{display:none}
  .actions{width:116px}
  #menu{width:76px;gap:4px}
  .search>svg{display:none}
