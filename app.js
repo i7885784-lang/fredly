@@ -1,74 +1,4 @@
 const $ = selector => document.querySelector(selector)
-const activity=[]
-function leaderboard(events,metric,limit){
- const users=new Map()
- for(const e of events){
-  if(e.demo!==false||!e.personId||!e.orderId||!e.name||!['accepted','response'].includes(e.type))continue
-  if(!users.has(e.personId))users.set(e.personId,{id:e.personId,name:e.name,orders:new Set(),responses:new Set()})
-  users.get(e.personId)[e.type==='accepted'?'orders':'responses'].add(e.orderId)
- }
- const other=metric==='orders'?'responses':'orders'
- return [...users.values()].filter(u=>u[metric].size).sort((a,b)=>b[metric].size-a[metric].size||b[other].size-a[other].size||a.name.localeCompare(b.name,'ru')).slice(0,limit).map((u,i)=>{
-  return [i+1,u.name,u.orders.size,u.responses.size,u.id]
- })
-}
-function drawRanks(metric){
- const list=$('.results')
- if(!list)return
- $('.ranking').classList.toggle('responses',metric==='responses')
- document.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.metric===metric))
- const subtitle=metric==='orders'?'По выполненным заказам':'По уникальным откликам'
- if (!activity.length && list.querySelector('.podium')) {
-  list.querySelectorAll('.empty .who span').forEach(el=>el.textContent=subtitle)
-  list.querySelectorAll('.scores span').forEach((el,i)=>el.classList.toggle('chosen',i===(metric==='orders'?0:1)))
-  return
- }
- const rows=leaderboard(activity,metric,3)
- const initial=activity.length===0
- if(initial)rows.push([1,'Основатель fredly',0,0])
- list.replaceChildren()
- const slots=document.createElement('div')
- slots.className='podium'
- for(let i=0;i<3;i++){
-  const card=document.createElement('div')
-  const item=rows[i]
-  card.className='placeCard'+(i===0?' first':'')+(item?'':' empty')
-  card.innerHTML=`<div class="medal">${i+1}</div><div class="who"><h3></h3><span></span></div>`
-  card.querySelector('h3').textContent=item?item[1]:'Место свободно'
-  card.querySelector('span').textContent=item?(initial?'Основатель платформы':'Участник fredly'):subtitle
-  if(item){
-   const stats=document.createElement('div')
-   stats.className='scores'
-   stats.innerHTML=`<span class="${metric==='orders'?'chosen':''}">Заказы <b>${item[2]}</b></span><span class="${metric==='responses'?'chosen':''}">Отклики <b>${item[3]}</b></span>`
-   card.append(stats)
-   if(initial)card.insertAdjacentHTML('beforeend','<a class="btn" href="#pending">Портфолио →</a>')
-  }
-  slots.append(card)
- }
- list.append(slots)
- slots.querySelectorAll('.placeCard,.btn').forEach(el=>el.classList.add('lens'))
-
- if(initial)list.insertAdjacentHTML('beforeend','<small>Пока рейтинг формируется, первое место занимает основатель.</small>')
-}
-drawRanks('orders')
-$('.ranking').addEventListener('click',event=>{
- const choice=event.target.closest('[data-metric]')
- if(choice && choice.getAttribute('aria-pressed')!=='true')drawRanks(choice.dataset.metric)
-})
-
-const notice = $('#pending')
-let timer
-function showNotice(event) {
-  event.preventDefault()
-  notice.hidden = false
-  clearTimeout(timer)
-  timer = setTimeout(() => { notice.hidden = true }, 2500)
-}
-document.addEventListener('click', event => {
-  if (event.target.closest('a[href="#pending"]')) showNotice(event)
-})
-$('.search').addEventListener('submit', showNotice)
-
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const header = $('header'), back = $('#back')
 back.hidden = false
@@ -112,7 +42,7 @@ function light(){
  pane.style.setProperty('--y',y+'%')
  if(Math.abs(x-tx)+Math.abs(y-ty)>.25)frame=requestAnimationFrame(light)
 }
-document.addEventListener('pointermove',event=>{
+if(matchMedia('(hover:hover)').matches) document.addEventListener('pointermove',event=>{
  if(reduced.matches)return
  const next=event.target.closest('.lens')
  if(next!==pane){pane=next;x=50;y=50}
@@ -144,14 +74,6 @@ menu.onclick = () => setMenu(!navigation.classList.contains('open'))
 document.addEventListener('click', event => {
  if (!menu.contains(event.target) && navigation.classList.contains('open')) {
   setMenu(false)
-  const link = event.target.closest('nav a')
-  if (link) {
-   const target = document.querySelector(link.hash)
-   if (target && !target.hidden && target !== notice) {
-    target.tabIndex = -1
-    target.focus({preventScroll:true})
-   } else menu.focus({preventScroll:true})
-  }
  }
 })
 document.addEventListener('keydown', event => {
@@ -164,3 +86,58 @@ header.addEventListener('focusout', event => {
  if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false)
 })
 compact.addEventListener('change', () => setMenu(false))
+
+const draft = $('#draft')
+const favorite = $('#favorite')
+const statusText = $('#status')
+function report(message){statusText.textContent=message}
+function readLocal(key){
+ try{return localStorage.getItem('fredly.'+key)||''}catch{return ''}
+}
+function saveLocal(key,value){
+ try{
+  if(value)localStorage.setItem('fredly.'+key,value)
+  else localStorage.removeItem('fredly.'+key)
+  return true
+ }catch{report('Браузер запретил сохранение. Проверьте настройки сайта.');return false}
+}
+if(draft){
+ const key=draft.dataset.key
+ const field=$('#message')
+ field.value=readLocal(key)
+ draft.onsubmit=e=>{
+  e.preventDefault()
+  if(saveLocal(key,field.value.trim()))report(field.value.trim()?'Черновик сохранён в этом браузере.':'Черновик очищен.')
+ }
+ $('#copy').onclick=async()=>{
+  if(!field.value.trim())return report('Сначала заполните текст.')
+  try{await navigator.clipboard.writeText(field.value);report('Текст скопирован.')}
+  catch{field.select();report('Выделенный текст можно скопировать вручную.')}
+ }
+}
+if(favorite){
+ function update(){
+  const marked=!!readLocal('founder')
+  favorite.textContent=marked?'Убрать из избранного':'В избранное'
+  favorite.setAttribute('aria-pressed',String(marked))
+ }
+ update()
+ favorite.onclick=()=>{if(saveLocal('founder',readLocal('founder')?'':'1'))update()}
+}
+if($('#saved')){
+ const exists=!!readLocal('founder')
+ $('#saved').hidden=!exists
+ $('#none').hidden=exists
+}
+if($('#query')){
+ const q=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,120)
+ $('#query').value=q
+ const match='основатель fredly фредли'.includes(q.toLowerCase())
+ $('#person').hidden=!match
+ $('#noMatch').hidden=match
+}
+if($('#clearData'))$('#clearData').onclick=()=>{
+ if(confirm('Удалить оба черновика и избранное на этом устройстве?')){
+  if(['task','offer','founder'].every(key=>saveLocal(key,'')))report('Данные Fredly удалены.')
+ }
+}
