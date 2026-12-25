@@ -30,7 +30,7 @@ back.onclick=()=>{
  step(start)
 }
 
-document.querySelectorAll('header .logo,nav,.actions,.btn,.search,.pro').forEach(el=>el.classList.add('lens'))
+document.querySelectorAll('header .logo,.actions,.btn,.search,.pro').forEach(el=>el.classList.add('lens'))
 // Track the light inside the nearest pane. Never resize or move the control.
 let frame=0, pane, x=50, y=50, tx=50, ty=50
 function light(){
@@ -59,7 +59,7 @@ if(!reduced.matches){
    observer.unobserve(entry.target)
   }
  })
- document.querySelectorAll('section h2,section p,footer .columns').forEach(el=>observer.observe(el))
+ document.querySelectorAll('.hero ~ section h2,.hero ~ section p,footer .columns').forEach(el=>observer.observe(el))
 }
 
 const menu = $('#menu')
