@@ -24,7 +24,7 @@ header.scrolled :is(nav,.logo,.actions){background-color:#f5f7f1cf;box-shadow:in
 .arr{width:1.1em;height:1.1em;transition:rotate .45s var(--curve)}
 .pro .arr{rotate:90deg}.pro:hover .arr{rotate:135deg}
 main{overflow:clip}.hero{height:44vw;padding-left:var(--pad);display:flex;align-items:center;position:relative;isolation:isolate}
-.hero:after{content:'';position:absolute;inset:0 0 0 auto;width:44vw;z-index:-1;background:url(glass.webp) right 25%/100vw auto no-repeat;mask-image:linear-gradient(90deg,transparent,#000 5%)}
+.homeArt{position:absolute;right:1.4vw;width:45vw;height:auto;user-select:none}
 .hero h1{font-size:6.68vw;line-height:1.015;letter-spacing:-.071em;color:#060707}.hero p{margin:1.5vw 0 2.45vw;font-size:1.44vw}
 .search{width:49vw;gap:1vw;padding:.55vw .65vw .55vw 1.9vw;background:linear-gradient(178deg,#fff,#ecefeade 55%,#fdfef9);border-color:#aab1a588;box-shadow:inset 4px 3px 6px #bec5bda3,inset -4px -3px 6px #e3eacb,inset 0 0 0 3px #fff,0 9px 20px #24281310;transition:box-shadow .4s}
 .search input{flex:1;min-width:0;font-size:1.4vw;outline:none}.search:focus-within{box-shadow:0 0 0 3px #b6e83188,inset 0 2px 3px #fff,0 9px 30px #5871261f}.search input::placeholder{color:#4d504e}.search .btn{font-size:1.43vw;padding:.82em 1.65em}.search svg:first-child{width:1.85vw;height:1.85vw}
@@ -74,8 +74,8 @@ footer{padding:4vw var(--pad) 2vw;background:#eff0ec}.columns{display:grid;grid-
  @keyframes sweep{from{background-position:center,110% 50%}to{background-position:center,-10% 50%}}
  .lens:active:after{box-shadow:inset 0 2px 7px #0002}
  @keyframes soften{from{opacity:.42;filter:blur(4px)}to{opacity:1;filter:none}}
- .hero h1,.hero p,.hero:after,details[open] p,#pending{animation:soften .55s var(--curve) both}
- .hero p{animation-delay:.08s}.hero:after{animation-duration:.95s}
+ .hero h1,.hero p{animation:soften .55s var(--curve) both}
+ .hero p{animation-delay:.08s}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 
@@ -131,7 +131,7 @@ footer{padding:4vw var(--pad) 2vw;background:#eff0ec}.columns{display:grid;grid-
 }
 @media(max-width:759px){
  .hero{height:auto;flex-direction:column;padding:0 var(--pad) 44px;text-align:center}
- .hero:after{position:relative;order:-1;inset:auto;width:min(85vw,388px,43svh);aspect-ratio:1.04;background-size:227.27% auto;background-position:right 25%;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 85%,transparent);margin:0 auto 6px}
+ .homeArt{position:relative;order:-1;right:auto;width:min(87vw,405px,47svh);margin:0 auto 6px}
  .hero>div{width:min(100%,560px)}
  .hero h1{font-size:min(14.8vw,76px)}
  .hero p{max-width:345px;margin:18px auto 24px;text-wrap:balance}
@@ -176,14 +176,14 @@ footer{padding:4vw var(--pad) 2vw;background:#eff0ec}.columns{display:grid;grid-
  @keyframes unfold{from{opacity:0;clip-path:inset(0 0 75% round 26px)}to{opacity:1;clip-path:inset(0 round 26px)}}
 }
 @media(max-width:759px) and (max-height:740px){
- .hero:after{width:clamp(135px,calc(85svh - 350px),270px)}
+ .homeArt{width:clamp(135px,calc(85svh - 350px),270px)}
  .hero p{margin:12px auto 16px}
  .pro{margin-top:12px}
  .hero{padding-bottom:26px}
 }
 @media(min-width:540px) and (max-width:759px) and (orientation:landscape){
  .hero{display:grid;grid-template-columns:55% 45%;padding:12px var(--pad) 28px;text-align:left}
- .hero:after{order:1;width:100%;margin:0}
+ .homeArt{order:1;width:100%;margin:0}
  .hero h1{font-size:7vw}
  .hero p{margin:12px 0 16px}
  .search{padding-left:14px}
@@ -196,7 +196,7 @@ footer{padding:4vw var(--pad) 2vw;background:#eff0ec}.columns{display:grid;grid-
  .hero{min-height:0;height:auto;padding-block:12px 28px}
 }
 @media(max-width:999px){
- .hero:after{mask-image:linear-gradient(90deg,transparent,#000 5%,#000 85%,transparent),linear-gradient(transparent,#000 5%,#000 94%,transparent);mask-composite:intersect}
+ 
  .columns a{line-height:1.35}
  .hero p{text-wrap:balance}
  .hero>div{min-width:0}
@@ -370,11 +370,11 @@ main:has(.inner){background:#fcfcfc}
  .crumb:hover span{transform:translateX(-4px)}
  .crumb:active{transform:scale(.97)}
  .intro p{animation:rise .6s .07s var(--curve) backwards}
- .sculpt{animation:arrive .85s var(--curve) backwards}
+ .homeArt,.sculpt{animation:arrive .85s var(--curve) backwards}
  @keyframes arrive{from{opacity:0;transform:translateY(16px) rotate(5deg) scale(.93)}}
  @media(hover:hover){
-  .sculpt{transition:translate .65s var(--curve),rotate .65s var(--curve);pointer-events:auto}
-  .sculpt:hover{translate:0 -7px;rotate:-2deg}
+  .homeArt,.sculpt{transition:translate .65s var(--curve),rotate .65s var(--curve);pointer-events:auto}
+  .homeArt:hover,.sculpt:hover{translate:0 -7px;rotate:-2deg}
  }
 }
 @media(max-width:759px){.inner h1{font-size:min(9.4vw,54px)}}
