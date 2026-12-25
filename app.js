@@ -55,11 +55,11 @@ if(matchMedia('(hover:hover)').matches) document.addEventListener('pointermove',
 if(!reduced.matches){
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
-   entry.target.animate([{opacity:.32,clipPath:'inset(0 0 12% 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:680,easing:'cubic-bezier(.2,.72,.24,1)'})
+   entry.target.animate([{opacity:.45,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:480,easing:'cubic-bezier(.2,.72,.24,1)'})
    observer.unobserve(entry.target)
   }
  })
- document.querySelectorAll('.hero ~ section h2,.hero ~ section p,footer .columns').forEach(el=>observer.observe(el))
+ document.querySelectorAll('.hero ~ section h2,.hero ~ section p,.story,.example,footer .columns').forEach(el=>observer.observe(el))
 }
 
 const menu = $('#menu')
